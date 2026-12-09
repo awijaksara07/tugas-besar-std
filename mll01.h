@@ -9,7 +9,7 @@ typedef struct NodeRelasi *addressRelasi;
 typedef struct NodePengguna *addressPengguna;
 
 struct infoLagu {
-    string idLagu;
+    int idLagu;
     string judul;
     string artis;
     int durasiDetik;
@@ -24,7 +24,8 @@ struct infoPengguna {
 
 struct NodeLagu {
     infoLagu info;
-    addressLagu next;
+    addressLagu left;
+    addressLagu right;
 };
 
 struct NodeRelasi {
@@ -48,8 +49,7 @@ struct ListParent {
 };
 
 struct ListChild {
-    addressLagu first;
-    addressLagu last;
+    addressLagu root;
 };
 
 void createListParent(ListParent &LP);
@@ -72,9 +72,13 @@ bool deletePengguna(ListParent &LP, string email);
 void tampilkanSemuaPengguna(ListParent LP);
 
 bool isLaguIdExists(ListChild LC, string idLagu);
+addressLagu insertNodeBST(addressLagu root, addressLagu baru);
 addressLagu insertLagu(ListChild &LC, string idLagu, string judul, string artis, int durasiDetik);
 addressLagu findLaguById(ListChild LC, string idLagu);
-bool deleteLagu(ListParent LP, ListChild &LC, string idLagu);
+addressLagu findMinLagu(addressLagu root);
+addressLagu deleteNodeBST(addressLagu root, int idLagu, bool &terhapus);
+bool deleteLagu(ListParent LP, ListChild &LC, int idLagu);
+void inOrderKatalogLagu(addressLagu root, int &no);
 void tampilkanTabelKatalogLagu(ListChild LC);
 
 addressRelasi findRelasiByLaguId(addressPengguna user, string idLagu);
@@ -88,6 +92,7 @@ bool pilihLaguUntukDiputar(addressPengguna user, string idLagu);
 bool nextLaguUser(addressPengguna user);
 bool prevLaguUser(addressPengguna user);
 
+void inOrderStatistikLagu(addressLagu root, addressLagu &terpopuler);
 void tampilkanStatistikLengkap(ListParent LP, ListChild LC);
 void formatDurasi(int totalDetik);
 
@@ -95,5 +100,9 @@ void cetakKotakJudul(string judul);
 void cetakGarisHorizontal(int lebar);
 void cetakBarisKotak(string teks, int lebar);
 void cetakBarisMenu(string kode, string label, int lebar);
+
+void menuPlaylist(addressPengguna user);
+void menuUser(ListParent &LP, ListChild &LC, addressPengguna user);
+void menuAdmin(ListParent &LP, ListChild &LC);
 
 #endif
