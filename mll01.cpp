@@ -1,8 +1,9 @@
 #include "MLL01.h"
 
+int lebarLayar = 82;
+
 void createListParent(ListParent &LP) {
     LP.first = nullptr;
-    LP.last = nullptr;
 }
 
 void createListChild(ListChild &LC) {
@@ -15,7 +16,6 @@ addressLagu createNodeLagu(int id, string jdl, string art, int durasi) {
     p->info.judul = jdl;
     p->info.artis = art;
     p->info.durasiDetik = durasi;
-    p->info.totalPutarGlobal = 0;
     p->left = nullptr;
     p->right = nullptr;
     return p;
@@ -24,7 +24,6 @@ addressLagu createNodeLagu(int id, string jdl, string art, int durasi) {
 addressRelasi createNodeRelasi(addressLagu targetLagu) {
     addressRelasi p = new NodeRelasi;
     p->lagu = targetLagu;
-    p->jumlahPutarUser = 0;
     p->prev = nullptr;
     p->next = nullptr;
     return p;
@@ -42,15 +41,206 @@ addressPengguna createNodePengguna(string nama, string mail, string pass) {
     return p;
 }
 
+void insertFirstParent(ListParent &LP, addressPengguna p) {
+    if (p == nullptr) {
+        return;
+    }
+    p->next = LP.first;
+    LP.first = p;
+}
+
+void insertLastParent(ListParent &LP, addressPengguna p) {
+    if (p == nullptr) {
+        return;
+    }
+
+    p->next = nullptr;
+    if (LP.first == nullptr) {
+        LP.first = p;
+    } else {
+        addressPengguna curr = LP.first;
+        while (curr->next != nullptr) {
+            curr = curr->next;
+        }
+        curr->next = p;
+    }
+}
+
+void insertAfterParent(ListParent &LP, addressPengguna prec, addressPengguna p) {
+    if (prec == nullptr || p == nullptr) {
+        return;
+    }
+    p->next = prec->next;
+    prec->next = p;
+}
+
+void deleteFirstParent(ListParent &LP, addressPengguna &p) {
+    p = nullptr;
+    if (LP.first == nullptr) {
+        return;
+    }
+    p = LP.first;
+    LP.first = p->next;
+    p->next = nullptr;
+}
+
+void deleteLastParent(ListParent &LP, addressPengguna &p) {
+    p = nullptr;
+    if (LP.first == nullptr) {
+        return;
+    }
+    if (LP.first->next == nullptr) {
+        p = LP.first;
+        LP.first = nullptr;
+        return;
+    }
+    addressPengguna curr = LP.first;
+    while (curr->next->next != nullptr) {
+        curr = curr->next;
+    }
+    p = curr->next;
+    curr->next = nullptr;
+}
+
+void deleteAfterParent(ListParent &LP, addressPengguna prec, addressPengguna &p) {
+    p = nullptr;
+    if (prec == nullptr || prec->next == nullptr) {
+        return;
+    }
+    p = prec->next;
+    prec->next = p->next;
+    p->next = nullptr;
+}
+
+void insertFirstRelasi(addressPengguna user, addressRelasi r) {
+    if (user == nullptr || r == nullptr) {
+        return;
+    }
+    if (user->firstRelasi == nullptr) {
+        user->firstRelasi = r;
+        user->lastRelasi = r;
+        r->prev = nullptr;
+        r->next = nullptr;
+    } else {
+        r->prev = nullptr;
+        r->next = user->firstRelasi;
+        user->firstRelasi->prev = r;
+        user->firstRelasi = r;
+    }
+}
+
+void insertLastRelasi(addressPengguna user, addressRelasi r) {
+    if (user == nullptr || r == nullptr) {
+        return;
+    }
+
+    if (user->firstRelasi == nullptr) {
+        user->firstRelasi = r;
+        user->lastRelasi = r;
+        r->prev = nullptr;
+        r->next = nullptr;
+    } else {
+        r->prev = user->lastRelasi;
+        r->next = nullptr;
+        user->lastRelasi->next = r;
+        user->lastRelasi = r;
+    }
+}
+
+void insertAfterRelasi(addressPengguna user, addressRelasi prec, addressRelasi r) {
+    if (user == nullptr || prec == nullptr || r == nullptr) return;
+    if (prec == user->lastRelasi) {
+        insertLastRelasi(user, r);
+    } else {
+        r->next = prec->next;
+        r->prev = prec;
+        prec->next->prev = r;
+        prec->next = r;
+    }
+}
+
+void deleteFirstRelasi(addressPengguna user, addressRelasi &r) {
+    r = nullptr;
+    if (user == nullptr || user->firstRelasi == nullptr) {
+        return;
+    }
+
+    r = user->firstRelasi;
+    if (user->currentRelasi == r) {
+        user->currentRelasi = nullptr;
+    }
+
+    if (user->firstRelasi == user->lastRelasi) {
+        user->firstRelasi = nullptr;
+        user->lastRelasi = nullptr;
+    } else {
+        user->firstRelasi = r->next;
+        user->firstRelasi->prev = nullptr;
+    }
+    r->prev = nullptr;
+    r->next = nullptr;
+}
+
+void deleteLastRelasi(addressPengguna user, addressRelasi &r) {
+    r = nullptr;
+    if (user == nullptr || user->lastRelasi == nullptr) {
+        return;
+    }
+
+    r = user->lastRelasi;
+    if (user->currentRelasi == r) {
+        user->currentRelasi = nullptr;
+    }
+
+    if (user->firstRelasi == user->lastRelasi) {
+        user->firstRelasi = nullptr;
+        user->lastRelasi = nullptr;
+    } else {
+        user->lastRelasi = r->prev;
+        user->lastRelasi->next = nullptr;
+    }
+    r->prev = nullptr;
+    r->next = nullptr;
+}
+
+void deleteAfterRelasi(addressPengguna user, addressRelasi prec, addressRelasi &r) {
+    r = nullptr;
+    if (user == nullptr || prec == nullptr || prec->next == nullptr) {
+        return;
+    }
+
+    r = prec->next;
+    if (user->currentRelasi == r) {
+        user->currentRelasi = nullptr;
+    }
+
+    if (r == user->lastRelasi) {
+        deleteLastRelasi(user, r);
+        return;
+    }
+
+    prec->next = r->next;
+    r->next->prev = prec;
+    r->prev = nullptr;
+    r->next = nullptr;
+}
+
 void seedDummyData(ListParent &LP, ListChild &LC) {
     addressPengguna u1 = insertPengguna(LP, "Aji", "aji@mail.com", "1234");
     addressPengguna u2 = insertPengguna(LP, "Nadia", "nadia@mail.com", "1234");
     insertPengguna(LP, "Raka", "raka@mail.com", "1234");
 
-    addressLagu m2 = insertLagu(LC, 102, "Komang", "Raim_Laode", 221);
-    addressLagu m1 = insertLagu(LC, 101, "Hati-Hati", "Tulus", 242);
-    addressLagu m4 = insertLagu(LC, 104, "Lantas", "Juicy_Luicy", 245);
-    addressLagu m3 = insertLagu(LC, 103, "Gala_Bunga", "Sal_Priadi", 261);
+    insertLagu(LC, 102, "Komang", "Raim_Laode", 221);
+    insertLagu(LC, 101, "Hati-Hati", "Tulus", 242);
+    insertLagu(LC, 104, "Lantas", "Juicy_Luicy", 245);
+    insertLagu(LC, 103, "Gala_Bunga", "Sal_Priadi", 261);
+
+    insertLagu(LC, 107, "Perfect", "Ed_Sheeran", 263);
+    insertLagu(LC, 105, "Merry_Christmas_Please_Dont_Call", "Bleachers", 219);
+    insertLagu(LC, 109, "Fix_You", "Coldplay", 295);
+    insertLagu(LC, 106, "All_I_Want_For_Christmas_Is_You", "Mariah_Carey", 241);
+    insertLagu(LC, 108, "Blinding_Lights", "The_Weeknd", 200);
+    insertLagu(LC, 110, "Someone_Like_You", "Adele", 285);
 
     tambahLaguKePlaylistUser(LC, u1, 101);
     tambahLaguKePlaylistUser(LC, u1, 102);
@@ -58,57 +248,44 @@ void seedDummyData(ListParent &LP, ListChild &LC) {
 
     tambahLaguKePlaylistUser(LC, u2, 102);
     tambahLaguKePlaylistUser(LC, u2, 104);
-
-    if (u1 != nullptr && u1->firstRelasi != nullptr) {
-        u1->firstRelasi->jumlahPutarUser = 3;
-        if (m1 != nullptr) m1->info.totalPutarGlobal += 3;
-
-        if (u1->firstRelasi->next != nullptr) {
-            u1->firstRelasi->next->jumlahPutarUser = 5;
-            if (m2 != nullptr) m2->info.totalPutarGlobal += 5;
-        }
-    }
-
-    if (u2 != nullptr && u2->firstRelasi != nullptr) {
-        u2->firstRelasi->jumlahPutarUser = 2;
-        if (m2 != nullptr) m2->info.totalPutarGlobal += 2;
-        if (m3 != nullptr) m3->info.totalPutarGlobal += 1;
-    }
 }
 
 void hapusSemuaRelasiUser(addressPengguna user) {
     if (user == nullptr) return;
-    addressRelasi curr = user->firstRelasi;
-    while (curr != nullptr) {
-        addressRelasi temp = curr;
-        curr = curr->next;
-        delete temp;
+    addressRelasi terhapus = nullptr;
+    while (user->firstRelasi != nullptr) {
+        deleteFirstRelasi(user, terhapus);
+        delete terhapus;
+        terhapus = nullptr;
     }
-    user->firstRelasi = nullptr;
-    user->lastRelasi = nullptr;
     user->currentRelasi = nullptr;
 }
 
 void lepasRelasiTertentu(addressPengguna user, addressRelasi target) {
     if (user == nullptr || target == nullptr) return;
 
-    if (user->currentRelasi == target) {
-        user->currentRelasi = nullptr;
-    }
-
-    if (target->prev != nullptr) {
-        target->prev->next = target->next;
+    addressRelasi terhapus = nullptr;
+    if (target == user->firstRelasi) {
+        deleteFirstRelasi(user, terhapus);
+    } else if (target == user->lastRelasi) {
+        deleteLastRelasi(user, terhapus);
     } else {
-        user->firstRelasi = target->next;
+        deleteAfterRelasi(user, target->prev, terhapus);
     }
 
-    if (target->next != nullptr) {
-        target->next->prev = target->prev;
-    } else {
-        user->lastRelasi = target->prev;
+    if (terhapus != nullptr) {
+        delete terhapus;
     }
+}
 
-    delete target;
+int hitungPengguna(ListParent LP) {
+    int jumlah = 0;
+    addressPengguna curr = LP.first;
+    while (curr != nullptr) {
+        jumlah++;
+        curr = curr->next;
+    }
+    return jumlah;
 }
 
 bool isEmailExists(ListParent LP, string email) {
@@ -128,13 +305,7 @@ addressPengguna insertPengguna(ListParent &LP, string nama, string email, string
     }
 
     addressPengguna p = createNodePengguna(nama, email, password);
-    if (LP.first == nullptr) {
-        LP.first = p;
-        LP.last = p;
-    } else {
-        LP.last->next = p;
-        LP.last = p;
-    }
+    insertLastParent(LP, p);
     return p;
 }
 
@@ -173,27 +344,35 @@ bool deletePengguna(ListParent &LP, string email) {
 
     hapusSemuaRelasiUser(curr);
 
-    if (prev == nullptr) {
-        LP.first = curr->next;
+    addressPengguna terhapus = nullptr;
+    if (curr == LP.first) {
+        deleteFirstParent(LP, terhapus);
+    } else if (curr->next == nullptr) {
+        deleteLastParent(LP, terhapus);
     } else {
-        prev->next = curr->next;
+        deleteAfterParent(LP, prev, terhapus);
     }
 
-    if (curr == LP.last) {
-        LP.last = prev;
+    if (terhapus != nullptr) {
+        delete terhapus;
     }
-
-    delete curr;
     return true;
 }
 
 void tampilkanSemuaPengguna(ListParent LP) {
-    cetakKotakJudul("DAFTAR PENGGUNA TERDAFTAR");
-    if (LP.first == nullptr) {
-        cetakBarisKotak("Belum ada pengguna terdaftar.", 54);
-        cetakGarisHorizontal(54);
+    if (hitungPengguna(LP) == 0) {
+        cetakJudulKotak("DAFTAR PENGGUNA TERDAFTAR", lebarLayar);
+        cetakIsiKotak("Belum ada pengguna terdaftar.", lebarLayar);
+        cetakGaris(lebarLayar);
         return;
     }
+
+    cetakJudulKotak("DAFTAR PENGGUNA TERDAFTAR", lebarLayar);
+    cetakIsiKotak(aturPosisi("No", 4, 'C') + " " +
+                  aturPosisi("Nama", 20, 'L') + " " +
+                  aturPosisi("Email", 34, 'L') + " " +
+                  aturPosisi("Lagu", 12, 'C'), lebarLayar);
+    cetakGaris(lebarLayar);
 
     addressPengguna curr = LP.first;
     int no = 1;
@@ -204,13 +383,15 @@ void tampilkanSemuaPengguna(ListParent LP) {
             jumlahLagu++;
             r = r->next;
         }
-        cout << no << ". Nama: " << curr->info.nama
-             << " | Email: " << curr->info.email
-             << " | Jumlah Lagu: " << jumlahLagu << endl;
+        string baris = aturPosisi(ubahKeAngkaTeks(no), 4, 'C') + " " +
+                       aturPosisi(curr->info.nama, 20, 'L') + " " +
+                       aturPosisi(curr->info.email, 34, 'L') + " " +
+                       aturPosisi(ubahKeAngkaTeks(jumlahLagu), 12, 'C');
+        cetakIsiKotak(baris, lebarLayar);
         no++;
         curr = curr->next;
     }
-    cetakGarisHorizontal(54);
+    cetakGaris(lebarLayar);
 }
 
 bool isLaguIdExists(ListChild LC, int idLagu) {
@@ -237,6 +418,17 @@ addressLagu insertLagu(ListChild &LC, int idLagu, string judul, string artis, in
     addressLagu p = createNodeLagu(idLagu, judul, artis, durasiDetik);
     LC.root = insertNodeBST(LC.root, p);
     return p;
+}
+
+bool updateLagu(ListChild LC, int idLagu, string judulBaru, string artisBaru, int durasiBaru) {
+    addressLagu target = findLaguById(LC, idLagu);
+    if (target == nullptr) {
+        return false;
+    }
+    target->info.judul = judulBaru;
+    target->info.artis = artisBaru;
+    target->info.durasiDetik = durasiBaru;
+    return true;
 }
 
 addressLagu findLaguById(ListChild LC, int idLagu) {
@@ -295,7 +487,9 @@ addressLagu deleteNodeBST(addressLagu root, int idLagu, bool &terhapus) {
 
 bool deleteLagu(ListParent LP, ListChild &LC, int idLagu) {
     addressLagu target = findLaguById(LC, idLagu);
-    if (target == nullptr) return false;
+    if (target == nullptr) {
+        return false;
+    }
 
     addressPengguna p = LP.first;
     while (p != nullptr) {
@@ -312,49 +506,68 @@ bool deleteLagu(ListParent LP, ListChild &LC, int idLagu) {
 
     bool terhapus = false;
     LC.root = deleteNodeBST(LC.root, idLagu, terhapus);
-
-    p = LP.first;
-    while (p != nullptr) {
-        addressRelasi r = p->firstRelasi;
-        while (r != nullptr) {
-            if (r->lagu != nullptr) {
-                r->lagu = findLaguById(LC, r->lagu->info.idLagu);
-            }
-            r = r->next;
-        }
-        p = p->next;
-    }
-
     return terhapus;
 }
 
 void inOrderKatalogLagu(addressLagu root, int &no) {
     if (root == nullptr) return;
+
     inOrderKatalogLagu(root->left, no);
-    cout << no << ". [" << root->info.idLagu << "] "
-         << root->info.judul << " - " << root->info.artis
-         << " | Durasi: ";
-    formatDurasi(root->info.durasiDetik);
-    cout << " | Putar: " << root->info.totalPutarGlobal << "x" << endl;
+
+    string baris = aturPosisi(to_string(no), 4, 'C') + " " +
+                   aturPosisi(to_string(root->info.idLagu), 5, 'C') + " " +
+                   aturPosisi(root->info.judul, 34, 'L') + " " +
+                   aturPosisi(root->info.artis, 18, 'L') + " " +
+                   aturPosisi(formatJamMenit(root->info.durasiDetik), 9, 'C');
+    cetakIsiKotak(baris, lebarLayar);
     no++;
+
     inOrderKatalogLagu(root->right, no);
 }
 
 void tampilkanTabelKatalogLagu(ListChild LC) {
-    cetakKotakJudul("KATALOG LAGU (BST - IN-ORDER)");
     if (LC.root == nullptr) {
-        cetakBarisKotak("Katalog lagu masih kosong.", 54);
-        cetakGarisHorizontal(54);
+        cetakJudulKotak("KATALOG LAGU", lebarLayar);
+        cetakIsiKotak("Katalog lagu masih kosong.", lebarLayar);
+        cetakGaris(lebarLayar);
         return;
     }
 
+    cetakJudulKotak("KATALOG LAGU (BST - IN-ORDER)", lebarLayar);
+    string header = aturPosisi("No", 4, 'C') + " " +
+                    aturPosisi("ID", 5, 'C') + " " +
+                    aturPosisi("Judul", 34, 'L') + " " +
+                    aturPosisi("Artis", 18, 'L') + " " +
+                    aturPosisi("Durasi", 9, 'C');
+    cetakIsiKotak(header, lebarLayar);
+    cetakGaris(lebarLayar);
+
     int no = 1;
     inOrderKatalogLagu(LC.root, no);
-    cetakGarisHorizontal(54);
+    cetakGaris(lebarLayar);
+}
+
+void cariLaguById(ListChild LC, int idLagu) {
+    addressLagu lagu = findLaguById(LC, idLagu);
+    if (lagu == nullptr) {
+        cetakJudulKotak("CARI LAGU", lebarLayar);
+        cetakIsiKotak("Lagu dengan ID " + ubahKeAngkaTeks(idLagu) + " tidak ditemukan.", lebarLayar);
+        cetakGaris(lebarLayar);
+        return;
+    }
+
+    cetakJudulKotak("DETAIL LAGU", lebarLayar);
+    cetakIsiKotak("ID     : " + ubahKeAngkaTeks(lagu->info.idLagu), lebarLayar);
+    cetakIsiKotak("Judul  : " + lagu->info.judul, lebarLayar);
+    cetakIsiKotak("Artis  : " + lagu->info.artis, lebarLayar);
+    cetakIsiKotak("Durasi : " + formatJamMenit(lagu->info.durasiDetik), lebarLayar);
+    cetakGaris(lebarLayar);
 }
 
 addressRelasi findRelasiByLaguId(addressPengguna user, int idLagu) {
-    if (user == nullptr) return nullptr;
+    if (user == nullptr) {
+        return nullptr;
+    }
     addressRelasi curr = user->firstRelasi;
     while (curr != nullptr) {
         if (curr->lagu != nullptr && curr->lagu->info.idLagu == idLagu) {
@@ -366,70 +579,82 @@ addressRelasi findRelasiByLaguId(addressPengguna user, int idLagu) {
 }
 
 bool tambahLaguKePlaylistUser(ListChild LC, addressPengguna user, int idLagu) {
-    if (user == nullptr) return false;
+    if (user == nullptr) {
+        return false;
+    }
 
     addressLagu target = findLaguById(LC, idLagu);
-    if (target == nullptr) return false;
+    if (target == nullptr) {
+        return false;
+    }
 
     if (findRelasiByLaguId(user, idLagu) != nullptr) {
         return false;
     }
 
     addressRelasi relBaru = createNodeRelasi(target);
-    if (user->firstRelasi == nullptr) {
-        user->firstRelasi = relBaru;
-        user->lastRelasi = relBaru;
-    } else {
-        relBaru->prev = user->lastRelasi;
-        user->lastRelasi->next = relBaru;
-        user->lastRelasi = relBaru;
-    }
+    insertLastRelasi(user, relBaru);
     return true;
 }
 
 bool hapusLaguDariPlaylistUser(addressPengguna user, int idLagu) {
-    if (user == nullptr) return false;
+    if (user == nullptr) {
+        return false;
+    }
+
     addressRelasi target = findRelasiByLaguId(user, idLagu);
-    if (target == nullptr) return false;
+    if (target == nullptr) {
+        return false;
+    }
 
     lepasRelasiTertentu(user, target);
     return true;
 }
-void tampilkanTabelPlaylistUser(addressPengguna user) {
-    if (user == nullptr) return;
 
-    cetakKotakJudul("PLAYLIST MILIK " + user->info.nama);
-    if (user->firstRelasi == nullptr) {
-        cetakBarisKotak("Playlist masih kosong.", 54);
-        cetakGarisHorizontal(54);
+void tampilkanTabelPlaylistUser(addressPengguna user) {
+    if (user == nullptr) {
         return;
     }
 
+    if (user->firstRelasi == nullptr) {
+        cetakJudulKotak("PLAYLIST MILIK " + user->info.nama, lebarLayar);
+        cetakIsiKotak("Playlist masih kosong.", lebarLayar);
+        cetakGaris(lebarLayar);
+        return;
+    }
+
+    cetakJudulKotak("PLAYLIST MILIK " + user->info.nama, lebarLayar);
+    string header = aturPosisi("No", 3, 'C') + " " +
+                    aturPosisi("ID", 5, 'C') + " " +
+                    aturPosisi("Judul", 28, 'L') + " " +
+                    aturPosisi("Artis", 18, 'L') + " " +
+                    aturPosisi("Durasi", 7, 'C') + " " +
+                    aturPosisi("Status", 9, 'C');
+    cetakIsiKotak(header, lebarLayar);
+    cetakGaris(lebarLayar);
+
     addressRelasi curr = user->firstRelasi;
     int no = 1;
-    int totalDurasi = 0;
     while (curr != nullptr) {
         string statusPutar;
         if (curr == user->currentRelasi) {
-            statusPutar = "[SEDANG DIPUTAR]";
+            statusPutar = "DIPUTAR";
         } else {
             statusPutar = "";
         }
 
-        cout << no << ". [" << curr->lagu->info.idLagu << "] "
-             << curr->lagu->info.judul << " - " << curr->lagu->info.artis
-             << " | Durasi: ";
-        formatDurasi(curr->lagu->info.durasiDetik);
-        cout << " " << statusPutar << endl;
-        totalDurasi += curr->lagu->info.durasiDetik;
+        string baris = aturPosisi(ubahKeAngkaTeks(no), 3, 'C') + " " +
+                       aturPosisi(ubahKeAngkaTeks(curr->lagu->info.idLagu), 5, 'C') + " " +
+                       aturPosisi(curr->lagu->info.judul, 28, 'L') + " " +
+                       aturPosisi(curr->lagu->info.artis, 18, 'L') + " " +
+                       aturPosisi(formatJamMenit(curr->lagu->info.durasiDetik), 7, 'C') + " " +
+                       aturPosisi(statusPutar, 9, 'C');
+        cetakIsiKotak(baris, lebarLayar);
+
         no++;
         curr = curr->next;
     }
-    cetakGarisHorizontal(54);
-    cout << "Total Lagu: " << (no - 1) << " | Total Durasi: ";
-    formatDurasi(totalDurasi);
-    cout << endl;
-    cetakGarisHorizontal(54);
+    cetakGaris(lebarLayar);
 }
 
 bool putarLaguPertamaUser(addressPengguna user) {
@@ -445,24 +670,21 @@ bool putarLaguAktif(addressPengguna user) {
         return false;
     }
 
-    user->currentRelasi->jumlahPutarUser++;
-    user->currentRelasi->lagu->info.totalPutarGlobal++;
-
-    cout << endl;
-    cetakGarisHorizontal(54);
-    cout << "Lagu yang sedang diputar" << endl;
-    cetakGarisHorizontal(54);
-    cout << user->currentRelasi->lagu->info.judul << " - " << user->currentRelasi->lagu->info.artis << " - ";
-    formatDurasi(user->currentRelasi->lagu->info.durasiDetik);
-    cout << endl;
-    cetakGarisHorizontal(54);
+    cetakJudulKotak("SEDANG DIPUTAR", lebarLayar);
+    cetakIsiKotak(infoLaguAktif(user), lebarLayar);
+    cetakGaris(lebarLayar);
     return true;
 }
 
 bool pilihLaguUntukDiputar(addressPengguna user, int idLagu) {
-    if (user == nullptr) return false;
+    if (user == nullptr) {
+        return false;
+    }
+
     addressRelasi target = findRelasiByLaguId(user, idLagu);
-    if (target == nullptr) return false;
+    if (target == nullptr) {
+        return false;
+    }
 
     user->currentRelasi = target;
     return putarLaguAktif(user);
@@ -486,70 +708,6 @@ bool prevLaguUser(addressPengguna user) {
     return putarLaguAktif(user);
 }
 
-void inOrderStatistikLagu(addressLagu root, addressLagu &terpopuler) {
-    if (root == nullptr) return;
-    inOrderStatistikLagu(root->left, terpopuler);
-    cout << "[" << root->info.idLagu << "] " << root->info.judul << " - " << root->info.artis
-         << " | Putar: " << root->info.totalPutarGlobal << "x" << endl;
-
-    if (terpopuler == nullptr || root->info.totalPutarGlobal > terpopuler->info.totalPutarGlobal) {
-        terpopuler = root;
-    }
-    inOrderStatistikLagu(root->right, terpopuler);
-}
-
-void tampilkanStatistikLengkap(ListParent LP, ListChild LC) {
-    cetakKotakJudul("STATISTIK");
-
-    cout << "1. PLAYLIST & PUTAR PER PENGGUNA" << endl;
-    cetakGarisHorizontal(54);
-    if (LP.first == nullptr) {
-        cout << "Belum ada data pengguna." << endl;
-    } else {
-        addressPengguna p = LP.first;
-        while (p != nullptr) {
-            int totalLagu = 0;
-            int totalPutarUser = 0;
-            addressRelasi r = p->firstRelasi;
-            while (r != nullptr) {
-                totalLagu++;
-                totalPutarUser += r->jumlahPutarUser;
-                r = r->next;
-            }
-            cout << p->info.nama << " (" << p->info.email << ") -> "
-                 << totalLagu << " lagu | Total Putar: " << totalPutarUser << "x" << endl;
-
-            r = p->firstRelasi;
-            while (r != nullptr) {
-                cout << "   - " << r->lagu->info.judul << " (" << r->lagu->info.artis << "): "
-                     << r->jumlahPutarUser << "x" << endl;
-                r = r->next;
-            }
-            p = p->next;
-        }
-    }
-
-    cetakGarisHorizontal(54);
-    cout << "2. STATISTIK GLOBAL LAGU" << endl;
-    cetakGarisHorizontal(54);
-
-    if (LC.root == nullptr) {
-        cout << "Belum ada data lagu." << endl;
-        cetakGarisHorizontal(54);
-        return;
-    }
-
-    addressLagu palingBanyakDiputar = nullptr;
-    inOrderStatistikLagu(LC.root, palingBanyakDiputar);
-
-    cetakGarisHorizontal(54);
-    if (palingBanyakDiputar != nullptr) {
-        cout << "Terpopuler: " << palingBanyakDiputar->info.judul
-             << " (" << palingBanyakDiputar->info.totalPutarGlobal << "x)" << endl;
-    }
-    cetakGarisHorizontal(54);
-}
-
 void formatDurasi(int totalDetik) {
     if (totalDetik < 0) {
         totalDetik = 0;
@@ -559,53 +717,122 @@ void formatDurasi(int totalDetik) {
     cout << menit << " menit " << detik << " detik";
 }
 
-void cetakKotakJudul(string judul) {
-    cout << endl;
-    cetakGarisHorizontal(54);
-    cout << "| " << judul << endl;
-    cetakGarisHorizontal(54);
+string ubahKeAngkaTeks(int n) {
+    if (n == 0) return "0";
+    bool negatif = (n < 0);
+    if (negatif) {
+        n = -n;
+    }
+    string hasil = "";
+    while (n > 0) {
+        hasil = char('0' + (n % 10)) + hasil;
+        n = n / 10;
+    }
+    if (negatif) {
+        hasil = "-" + hasil;
+    }
+    return hasil;
 }
 
-void cetakGarisHorizontal(int lebar) {
+string ulangTeks(string s, int n) {
+    string hasil = "";
     int i = 0;
-    while (i < lebar) {
-        cout << "-";
+    while (i < n) {
+        hasil += s;
         i++;
     }
+    return hasil;
+}
+
+string aturPosisi(string teks, int lebar, char rata) {
+    if (lebar <= 0) return "";
+
+    int panjang = 0;
+    while (teks[panjang] != '\0') {
+        panjang++;
+    }
+
+    if (panjang > lebar) {
+        string hasilPotong = "";
+        int batas = lebar;
+        if (lebar > 3) {
+            batas = lebar - 3;
+        }
+
+        int i = 0;
+        while (i < batas) {
+            hasilPotong += teks[i];
+            i++;
+        }
+
+        if (lebar > 3) {
+            hasilPotong += "...";
+        }
+
+        teks = hasilPotong;
+        panjang = lebar;
+    }
+
+    int sisa = lebar - panjang;
+    if (rata == 'R') {
+        return ulangTeks(" ", sisa) + teks;
+    } else if (rata == 'C') {
+        int kiri = sisa / 2;
+        return ulangTeks(" ", kiri) + teks + ulangTeks(" ", sisa - kiri);
+    }
+    return teks + ulangTeks(" ", sisa);
+}
+
+string formatJamMenit(int totalDetik) {
+    if (totalDetik < 0) totalDetik = 0;
+    int menit = totalDetik / 60;
+    int detik = totalDetik % 60;
+    string hasil = ubahKeAngkaTeks(menit) + ":";
+    if (detik < 10) {
+        hasil += "0";
+    }
+    hasil += ubahKeAngkaTeks(detik);
+    return hasil;
+}
+
+string infoLaguAktif(addressPengguna user) {
+    if (user == nullptr || user->currentRelasi == nullptr || user->currentRelasi->lagu == nullptr) {
+        return "";
+    }
+    addressLagu l = user->currentRelasi->lagu;
+    return l->info.judul + " - " + l->info.artis + " (" + formatJamMenit(l->info.durasiDetik) + ")";
+}
+
+void cetakGaris(int lebar) {
+    cout << "+" << ulangTeks("-", lebar - 2) << "+" << endl;
+}
+
+void cetakIsiKotak(string teks, int lebar) {
+    cout << "| " << aturPosisi(teks, lebar - 4, 'L') << " |" << endl;
+}
+
+void cetakOpsiMenu(string kode, string label, int lebar) {
+    cetakIsiKotak("[" + kode + "] " + label, lebar);
+}
+
+void cetakJudulKotak(string judul, int lebar) {
     cout << endl;
+    cetakGaris(lebar);
+    cout << "| " << aturPosisi(judul, lebar - 4, 'C') << " |" << endl;
+    cetakGaris(lebar);
 }
-
-void cetakBarisKotak(string teks, int lebar) {
-    cout << "| " << teks << endl;
-}
-
-void cetakBarisMenu(string kode, string label, int lebar) {
-    cout << "| [" << kode << "] " << label << endl;
-}
-
 
 void menuPlaylist(addressPengguna user) {
     int pilih = -1;
     while (pilih != 0) {
         tampilkanTabelPlaylistUser(user);
-        if (user->currentRelasi != nullptr && user->currentRelasi->lagu != nullptr) {
-            cetakGarisHorizontal(54);
-            cout << "Lagu yang sedang diputar" << endl;
-            cetakGarisHorizontal(54);
-            cout << user->currentRelasi->lagu->info.judul << " - "
-                 << user->currentRelasi->lagu->info.artis << " - ";
-            formatDurasi(user->currentRelasi->lagu->info.durasiDetik);
-            cout << endl;
-            cetakGarisHorizontal(54);
-        }
-
-        cetakKotakJudul("MENU PLAYLIST - " + user->info.nama);
-        cetakBarisMenu("1", "Putar Lagu Pertama", 54);
-        cetakBarisMenu("2", "Pilih Lagu untuk Diputar", 54);
-        cetakBarisMenu("3", "Next Lagu", 54);
-        cetakBarisMenu("4", "Prev Lagu", 54);
-        cetakBarisMenu("0", "Kembali ke Menu Pengguna", 54);
-        cetakGarisHorizontal(54);
+        cetakJudulKotak("MENU PLAYLIST - " + user->info.nama, lebarLayar);
+        cetakOpsiMenu("1", "Putar Lagu Pertama", lebarLayar);
+        cetakOpsiMenu("2", "Pilih Lagu untuk Diputar", lebarLayar);
+        cetakOpsiMenu("3", "Next Lagu", lebarLayar);
+        cetakOpsiMenu("4", "Prev Lagu", lebarLayar);
+        cetakOpsiMenu("0", "Kembali ke Menu Pengguna", lebarLayar);
+        cetakGaris(lebarLayar);
         cout << "Pilih: ";
         cin >> pilih;
 
@@ -643,30 +870,30 @@ void menuPlaylist(addressPengguna user) {
 void menuUser(ListParent &LP, ListChild &LC, addressPengguna user) {
     int pilih = -1;
     while (pilih != 0) {
-        cetakKotakJudul("MENU PENGGUNA - " + user->info.nama);
+        cetakJudulKotak("MENU PENGGUNA - " + user->info.nama, lebarLayar);
         if (user->currentRelasi != nullptr && user->currentRelasi->lagu != nullptr) {
-            cetakGarisHorizontal(54);
-            cout << "Lagu yang sedang diputar" << endl;
-            cetakGarisHorizontal(54);
-            cout << user->currentRelasi->lagu->info.judul << " - "
-                 << user->currentRelasi->lagu->info.artis << " - ";
-            formatDurasi(user->currentRelasi->lagu->info.durasiDetik);
-            cout << endl;
-            cetakGarisHorizontal(54);
+            cetakIsiKotak("Sedang diputar: " + infoLaguAktif(user), lebarLayar);
+            cetakGaris(lebarLayar);
         }
 
-        cetakBarisMenu("1", "Lihat Katalog Lagu", 54);
-        cetakBarisMenu("2", "Tambah Lagu ke Playlist", 54);
-        cetakBarisMenu("3", "Hapus Lagu dari Playlist", 54);
-        cetakBarisMenu("4", "Masuk ke Playlist Saya", 54);
-        cetakBarisMenu("0", "Logout", 54);
-        cetakGarisHorizontal(54);
+        cetakOpsiMenu("1", "Lihat Katalog Lagu", lebarLayar);
+        cetakOpsiMenu("2", "Cari Lagu (ID)", lebarLayar);
+        cetakOpsiMenu("3", "Tambah Lagu ke Playlist", lebarLayar);
+        cetakOpsiMenu("4", "Hapus Lagu dari Playlist", lebarLayar);
+        cetakOpsiMenu("5", "Masuk ke Playlist Saya", lebarLayar);
+        cetakOpsiMenu("0", "Logout", lebarLayar);
+        cetakGaris(lebarLayar);
         cout << "Pilih: ";
         cin >> pilih;
 
         if (pilih == 1) {
             tampilkanTabelKatalogLagu(LC);
         } else if (pilih == 2) {
+            int idLagu;
+            cout << "Masukkan ID Lagu: ";
+            cin >> idLagu;
+            cariLaguById(LC, idLagu);
+        } else if (pilih == 3) {
             int idLagu;
             tampilkanTabelKatalogLagu(LC);
             cout << "Masukkan ID Lagu: ";
@@ -676,7 +903,7 @@ void menuUser(ListParent &LP, ListChild &LC, addressPengguna user) {
             } else {
                 cout << "Gagal menambahkan lagu (ID tidak ada atau sudah ada di playlist)." << endl;
             }
-        } else if (pilih == 3) {
+        } else if (pilih == 4) {
             int idLagu;
             tampilkanTabelPlaylistUser(user);
             cout << "Masukkan ID Lagu yang dihapus: ";
@@ -686,7 +913,7 @@ void menuUser(ListParent &LP, ListChild &LC, addressPengguna user) {
             } else {
                 cout << "Lagu tidak ditemukan di playlist." << endl;
             }
-        } else if (pilih == 4) {
+        } else if (pilih == 5) {
             menuPlaylist(user);
         } else if (pilih == 0) {
             cout << "Logout berhasil." << endl;
@@ -699,15 +926,16 @@ void menuUser(ListParent &LP, ListChild &LC, addressPengguna user) {
 void menuAdmin(ListParent &LP, ListChild &LC) {
     int pilih = -1;
     while (pilih != 0) {
-        cetakKotakJudul("MENU ADMIN");
-        cetakBarisMenu("1", "Tambah Lagu ke Katalog", 54);
-        cetakBarisMenu("2", "Hapus Lagu dari Katalog", 54);
-        cetakBarisMenu("3", "Lihat Katalog Lagu", 54);
-        cetakBarisMenu("4", "Lihat Semua Pengguna", 54);
-        cetakBarisMenu("5", "Hapus Pengguna", 54);
-        cetakBarisMenu("6", "Lihat Statistik Lengkap", 54);
-        cetakBarisMenu("0", "Kembali ke Menu Utama", 54);
-        cetakGarisHorizontal(54);
+        cetakJudulKotak("MENU ADMIN", lebarLayar);
+        cetakOpsiMenu("1", "Tambah Lagu ke Katalog", lebarLayar);
+        cetakOpsiMenu("2", "Edit Data Lagu", lebarLayar);
+        cetakOpsiMenu("3", "Hapus Lagu dari Katalog", lebarLayar);
+        cetakOpsiMenu("4", "Lihat Katalog Lagu", lebarLayar);
+        cetakOpsiMenu("5", "Lihat Semua Pengguna", lebarLayar);
+        cetakOpsiMenu("6", "Hapus Pengguna", lebarLayar);
+        cetakOpsiMenu("7", "Cari Lagu (ID)", lebarLayar);
+        cetakOpsiMenu("0", "Logout", lebarLayar);
+        cetakGaris(lebarLayar);
         cout << "Pilih: ";
         cin >> pilih;
 
@@ -729,6 +957,24 @@ void menuAdmin(ListParent &LP, ListChild &LC) {
                 cout << "Gagal menambahkan lagu (ID mungkin sudah ada)." << endl;
             }
         } else if (pilih == 2) {
+            int idLagu, durasi;
+            string judul, artis;
+            tampilkanTabelKatalogLagu(LC);
+            cout << "Masukkan ID Lagu yang diedit: ";
+            cin >> idLagu;
+            cout << "Judul Lagu baru     : ";
+            cin >> judul;
+            cout << "Artis baru          : ";
+            cin >> artis;
+            cout << "Durasi baru (detik) : ";
+            cin >> durasi;
+
+            if (updateLagu(LC, idLagu, judul, artis, durasi)) {
+                cout << "Data lagu berhasil diperbarui." << endl;
+            } else {
+                cout << "Lagu tidak ditemukan." << endl;
+            }
+        } else if (pilih == 3) {
             int idLagu;
             tampilkanTabelKatalogLagu(LC);
             cout << "Masukkan ID Lagu yang dihapus: ";
@@ -738,11 +984,11 @@ void menuAdmin(ListParent &LP, ListChild &LC) {
             } else {
                 cout << "Lagu tidak ditemukan." << endl;
             }
-        } else if (pilih == 3) {
-            tampilkanTabelKatalogLagu(LC);
         } else if (pilih == 4) {
-            tampilkanSemuaPengguna(LP);
+            tampilkanTabelKatalogLagu(LC);
         } else if (pilih == 5) {
+            tampilkanSemuaPengguna(LP);
+        } else if (pilih == 6) {
             string email;
             tampilkanSemuaPengguna(LP);
             cout << "Masukkan Email pengguna yang dihapus: ";
@@ -752,10 +998,13 @@ void menuAdmin(ListParent &LP, ListChild &LC) {
             } else {
                 cout << "Pengguna tidak ditemukan." << endl;
             }
-        } else if (pilih == 6) {
-            tampilkanStatistikLengkap(LP, LC);
+        } else if (pilih == 7) {
+            int idLagu;
+            cout << "Masukkan ID Lagu: ";
+            cin >> idLagu;
+            cariLaguById(LC, idLagu);
         } else if (pilih == 0) {
-            cout << "Kembali ke menu utama." << endl;
+            cout << "Logout admin berhasil." << endl;
         } else {
             cout << "Pilihan tidak valid." << endl;
         }
