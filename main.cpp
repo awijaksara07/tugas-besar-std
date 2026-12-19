@@ -1,5 +1,7 @@
 #include "MLL01.h"
 
+extern int lebarLayar;
+
 int main() {
     ListParent LP;
     ListChild LC;
@@ -7,23 +9,28 @@ int main() {
     createListChild(LC);
     seedDummyData(LP, LC);
 
+    string emailAdmin = "admin@mail.com";
+    string passwordAdmin = "admin123";
+
     int pilih = -1;
     while (pilih != 0) {
-        cetakKotakJudul("MUSIC STREAMING PLAYLIST SYSTEM");
-        cetakBarisMenu("1", "Login Pengguna", 54);
-        cetakBarisMenu("2", "Daftar Pengguna Baru", 54);
-        cetakBarisMenu("3", "Menu Admin", 54);
-        cetakBarisMenu("0", "Keluar", 54);
-        cetakGarisHorizontal(54);
+        cetakJudulKotak("MUSIC STREAMING PLAYLIST SYSTEM", lebarLayar);
+        cetakOpsiMenu("1", "Login User", lebarLayar);
+        cetakOpsiMenu("2", "Login Admin", lebarLayar);
+        cetakOpsiMenu("3", "Daftar Pengguna Baru", lebarLayar);
+        cetakOpsiMenu("0", "Keluar", lebarLayar);
+        cetakGaris(lebarLayar);
         cout << "Pilih: ";
         cin >> pilih;
 
         if (pilih == 1) {
             string email, password;
+            cetakJudulKotak("LOGIN USER", lebarLayar);
             cout << "Email    : ";
             cin >> email;
             cout << "Password : ";
             cin >> password;
+
             addressPengguna user = loginPengguna(LP, email, password);
             if (user != nullptr) {
                 cout << "Login berhasil. Halo, " << user->info.nama << "!" << endl;
@@ -32,7 +39,22 @@ int main() {
                 cout << "Email atau password salah." << endl;
             }
         } else if (pilih == 2) {
+            string email, password;
+            cetakJudulKotak("LOGIN ADMIN", lebarLayar);
+            cout << "Email    : ";
+            cin >> email;
+            cout << "Password : ";
+            cin >> password;
+
+            if (email == emailAdmin && password == passwordAdmin) {
+                cout << "Login berhasil. Selamat datang, Admin!" << endl;
+                menuAdmin(LP, LC);
+            } else {
+                cout << "Email atau password admin salah." << endl;
+            }
+        } else if (pilih == 3) {
             string nama, email, password;
+            cetakJudulKotak("DAFTAR PENGGUNA BARU", lebarLayar);
             cout << "Nama     : ";
             cin >> nama;
             cout << "Email    : ";
@@ -45,8 +67,6 @@ int main() {
             } else {
                 cout << "Registrasi gagal (email sudah terdaftar)." << endl;
             }
-        } else if (pilih == 3) {
-            menuAdmin(LP, LC);
         } else if (pilih == 0) {
             cout << "Program selesai." << endl;
         } else {
